@@ -1,6 +1,6 @@
 # It Works on My Machine: One Line Excuse
 
-> It works on my machine - where the undocumented API_URL points at localhost, the clock is set to last Tuesday, and nobody has ever clicked Pay twice.
+> It works on my machine - where the undocumented API_URL points at localhost, the clock says last Tuesday, and nobody clicks Pay twice before the 9am client demo.
 
 An entry for the make.fun bounty "It Works on My Machine: One Line Excuse". Three exact differences between one laptop and production, confessed in one line. Running `main.ts` with Node writes the line to `/output/entry.txt`.
 
