@@ -1,32 +1,40 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 
-// Candidates considered. The winner (first) wins because: The winner confesses three exact differences instead of blaming 'the environment': an undocumented API_URL pointing at localhost, a clock set to last Tuesday, and a Pay button nobody had ever double-clicked before the client demo. Specificity is the confession.
-//
-// Iteration 2: v1 ended on the double-click in the abstract. The rewrite sets it before the 9am client demo, giving the failure an audience and an hour; validation was hardened at the same time.
+// Why the first line wins, in order of impact:
+// 1. It confesses instead of blaming "the environment": an
+//    uncommitted .env, a database seeded in March, and a browser
+//    cache untouched since the demo worked. Each item is a real,
+//    recognisable way a laptop quietly differs from production.
+// 2. The three confessions escalate from config to data to state,
+//    so the excuse collapses under its own evidence.
+// 3. "Since the demo worked" dates the last known-good moment and
+//    admits nobody has dared disturb it since.
 const candidates: string[] = [
-  "It works on my machine - where the undocumented API_URL points at localhost, the clock says last Tuesday, and nobody clicks Pay twice before the 9am client demo.",
-  "It works on my machine, where the cache was warmed in March and has been lying to me ever since.",
-  "It works on my machine - the one laptop where the timezone, the fonts and my luck all happen to agree.",
-  "It works on my machine because my machine has the .env file I swore I committed in February.",
+  "It works on my machine - the only place with my uncommitted .env, a database seeded in March, and a browser that has not cleared cache since the demo worked.",
+  "It works on my machine, where localhost is both the server, the witness, and the alibi.",
+  "It works on my machine - provided nobody opens a second tab, refreshes, or asks what version this is.",
+  "It works on my machine because production has users, and users keep finding the buttons I hid.",
 ];
 
-// The gate allows one line of at most 200 characters. Length alone
-// is not enough: a stray newline, leading/trailing whitespace or doubled
-// spaces would slip past a length check and break the one-line format,
-// so reject each explicitly. Every candidate is validated, not just the
-// winner, so reordering can never promote an invalid line.
+const MAX_LENGTH = 200;
+
+// One line, at most 200 characters. Every candidate is checked, not
+// just the winner, so a future reorder can never promote a bad line.
 function validateEntry(entry: string, label: string): void {
-  if (entry.length < 1 || entry.length > 200) {
-    throw new Error(`${label} must be 1-200 characters, got ${entry.length}`);
+  const problems: string[] = [];
+  if (entry.length < 1 || entry.length > MAX_LENGTH) {
+    problems.push(`length ${entry.length} is outside 1-${MAX_LENGTH}`);
   }
-  if (entry !== entry.trim()) {
-    throw new Error(`${label} must not have leading or trailing whitespace`);
-  }
-  if (/[\r\n\t]/.test(entry)) {
-    throw new Error(`${label} must be a single line (no newline or tab)`);
-  }
-  if (/ {2,}/.test(entry)) {
-    throw new Error(`${label} must not contain doubled spaces`);
+  if (entry !== entry.trim()) problems.push("leading/trailing whitespace");
+  if (/[\r\n\t]/.test(entry)) problems.push("contains newline or tab");
+  if (/ {2,}/.test(entry)) problems.push("contains doubled spaces");
+  // Iteration: hardened after the rewrite - the excuse must end as
+  // a finished sentence and stay plain ASCII, so smart quotes or a
+  // truncated paste can never reach /output/entry.txt unnoticed.
+  if (!entry.endsWith(".")) problems.push("must end with a period");
+  if (/[^\x20-\x7e]/.test(entry)) problems.push("must be printable ASCII");
+  if (problems.length > 0) {
+    throw new Error(`${label} invalid: ${problems.join("; ")}`);
   }
 }
 
